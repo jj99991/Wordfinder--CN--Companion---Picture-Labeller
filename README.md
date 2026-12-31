@@ -15,20 +15,7 @@
 ## See It in Action
 
 ### Straight-On Photo Input
-<p align="center">
-  <a href="https://www.youtube.com/shorts/R4DP8MS0nls">
-    <img src="https://img.youtube.com/vi/R4DP8MS0nls/hqdefault.jpg" alt="Watch Straight-On Photo Input Demo on YouTube" width="360" />
-  </a>
-</p>
-<p align="center"><a href="https://www.youtube.com/shorts/R4DP8MS0nls">▶ Watch Straight-On Input on YouTube</a></p>
 
-### Tilted / Angled Photo Input
-<p align="center">
-  <a href="https://www.youtube.com/shorts/8NhhAgM74AU">
-    <img src="https://img.youtube.com/vi/8NhhAgM74AU/hqdefault.jpg" alt="Watch Tilted / Angled Photo Input Demo on YouTube" width="360" />
-  </a>
-</p>
-<p align="center"><a href="https://www.youtube.com/shorts/8NhhAgM74AU">▶ Watch Tilted / Angled Input on YouTube</a></p>
 
 ---
 

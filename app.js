@@ -85,8 +85,8 @@
   const wordsCardsSvg = document.getElementById("wordsCardsSvg");
   const wordsCardsHandles = document.getElementById("wordsCardsHandles");
   const wordsCornerEls = [0, 1, 2, 3].map((i) => document.getElementById(`wordsCorner${i}`));
-  const wordsRowsInput = document.getElementById("wordsRowsInput");
-  const wordsColsInput = document.getElementById("wordsColsInput");
+  const gridRowsInput = document.getElementById("gridRowsInput");
+  const gridColsInput = document.getElementById("gridColsInput");
   const autoDetectCardsBtn = document.getElementById("autoDetectCardsBtn");
   const resetWordsToGridBtn = document.getElementById("resetWordsToGridBtn");
   const wordsDetectStatus = document.getElementById("wordsDetectStatus");
@@ -109,8 +109,6 @@
   const resetKeyToGridBtn = document.getElementById("resetKeyToGridBtn");
   const restoreKeyImageBtn = document.getElementById("restoreKeyImageBtn");
   const keyDetectStatus = document.getElementById("keyDetectStatus");
-  const keyRowsInput = document.getElementById("keyRowsInput");
-  const keyColsInput = document.getElementById("keyColsInput");
   const keyRotateBtn = document.getElementById("keyRotateBtn");
   const detectColorsBtn = document.getElementById("detectColorsBtn");
 
@@ -128,12 +126,6 @@
   const listView = document.getElementById("listView");
   const editToggleBtn = document.getElementById("editToggleBtn");
   const viewToggleBtn = document.getElementById("viewToggleBtn");
-  const rotateBoardBtn = document.getElementById("rotateBoardBtn");
-  const snippetsToggleBtn = document.getElementById("snippetsToggleBtn");
-  const readSnippetsOcrBtn = document.getElementById("readSnippetsOcrBtn");
-  const ocrProgressWrap = document.getElementById("ocrProgressWrap");
-  const ocrProgressFill = document.getElementById("ocrProgressFill");
-  const ocrProgressLabel = document.getElementById("ocrProgressLabel");
   const boardInstructions = document.getElementById("boardInstructions");
 
   const countRed = document.getElementById("countRed");
@@ -183,15 +175,13 @@
     setupWordsQuadDrag();
     setupKeyQuadDrag();
 
-    const applyGridSize = (sourceRowsEl, sourceColsEl) => {
-      const r = Math.max(2, Math.min(8, Number(sourceRowsEl?.value) || 5));
-      const c = Math.max(2, Math.min(8, Number(sourceColsEl?.value) || 5));
+    const applyGridSize = () => {
+      const r = Math.max(2, Math.min(8, Number(gridRowsInput?.value) || 5));
+      const c = Math.max(2, Math.min(8, Number(gridColsInput?.value) || 5));
       state.keyRows = r;
       state.keyCols = c;
-      if (keyRowsInput) keyRowsInput.value = r;
-      if (keyColsInput) keyColsInput.value = c;
-      if (wordsRowsInput) wordsRowsInput.value = r;
-      if (wordsColsInput) wordsColsInput.value = c;
+      if (gridRowsInput) gridRowsInput.value = r;
+      if (gridColsInput) gridColsInput.value = c;
       const needed = r * c;
       while (state.cells.length < needed) {
         state.cells.push({
@@ -212,10 +202,8 @@
       if (state.keyImg) detectKeyColors();
       renderAll();
     };
-    if (keyRowsInput) keyRowsInput.addEventListener("change", () => applyGridSize(keyRowsInput, keyColsInput));
-    if (keyColsInput) keyColsInput.addEventListener("change", () => applyGridSize(keyRowsInput, keyColsInput));
-    if (wordsRowsInput) wordsRowsInput.addEventListener("change", () => applyGridSize(wordsRowsInput, wordsColsInput));
-    if (wordsColsInput) wordsColsInput.addEventListener("change", () => applyGridSize(wordsRowsInput, wordsColsInput));
+    if (gridRowsInput) gridRowsInput.addEventListener("change", applyGridSize);
+    if (gridColsInput) gridColsInput.addEventListener("change", applyGridSize);
 
     wordsRotateBtn.addEventListener("click", () => {
       if (!state.wordsImg) return;
@@ -367,29 +355,6 @@
       updateViewToggleLabel();
       renderAll();
     });
-
-    rotateBoardBtn.addEventListener("click", () => {
-      const next = new Array(25);
-      for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 5; c++) {
-          next[c * 5 + (4 - r)] = state.cells[r * 5 + c];
-        }
-      }
-      state.cells = next;
-      saveToStorage();
-      renderAll();
-    });
-
-    snippetsToggleBtn.addEventListener("click", () => {
-      state.showSnippets = !state.showSnippets;
-      snippetsToggleBtn.classList.toggle("active", state.showSnippets);
-      snippetsToggleBtn.textContent = state.showSnippets ? "Hide Photo Snippets" : "Show Photo Snippets";
-      renderAll();
-    });
-
-    if (readSnippetsOcrBtn) {
-      readSnippetsOcrBtn.addEventListener("click", () => runSnippetOcr());
-    }
 
     if (overlayOpacityInput) {
       overlayOpacityInput.addEventListener("input", (e) => {
@@ -2413,12 +2378,13 @@
 
       labeledOverlaySvg.appendChild(poly);
 
-      // Center badge showing color letter or checkmark when revealed
-      const cx = (corners.reduce((s, p) => s + p.x, 0) / 4) * 100;
-      const cy = (corners.reduce((s, p) => s + p.y, 0) / 4) * 100;
+      // Badge positioned inside the top-right corner of the square
+      const tr = corners[1];
+      const bx = Math.max(1, tr.x * 100 - 0.8);
+      const by = Math.min(99, tr.y * 100 + 1.0);
       const text = document.createElementNS(ns, "text");
-      text.setAttribute("x", cx.toFixed(2));
-      text.setAttribute("y", cy.toFixed(2));
+      text.setAttribute("x", bx.toFixed(2));
+      text.setAttribute("y", by.toFixed(2));
       text.setAttribute("class", "labeled-badge");
       text.textContent = cell.revealed && !state.editMode ? "✓" : (roleShort[cell.role] || "");
       labeledOverlaySvg.appendChild(text);

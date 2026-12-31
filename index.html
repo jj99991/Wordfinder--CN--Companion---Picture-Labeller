@@ -6,8 +6,6 @@
   <title>WordFinder(CN) Companion</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='50%25' stop-color='%23dc2626'/%3E%3Cstop offset='50%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'%3ECN%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
-  <!-- Tesseract.js for client-side OCR from cropped snippets -->
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -30,6 +28,16 @@
   <main class="container">
     <!-- Setup Section: Upload 2 Photos -->
     <section id="setupSection" class="setup-section">
+      <div class="universal-grid-bar">
+        <span class="universal-grid-label">Grid Size</span>
+        <label class="grid-size-field">
+          Rows <input type="number" id="gridRowsInput" min="2" max="8" value="5" class="btn btn-secondary" />
+        </label>
+        <span class="grid-size-sep">×</span>
+        <label class="grid-size-field">
+          Cols <input type="number" id="gridColsInput" min="2" max="8" value="5" class="btn btn-secondary" />
+        </label>
+      </div>
       <div class="upload-grid">
         <!-- Card 1: Word Grid Upload -->
         <div class="card">
@@ -62,16 +70,10 @@
             <div class="crop-controls">
               <p class="card-desc" id="wordsDetectStatus" style="margin:0;">Drag the 4 yellow corners onto the grid, or click <strong>Auto-Detect Cards</strong> for individual per-card bounds.</p>
               <div class="btn-row" style="align-items:center;">
-                <label style="font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
-                  Rows <input type="number" id="wordsRowsInput" min="2" max="8" value="5" class="btn btn-secondary" style="width:58px;padding:6px 8px;" />
-                </label>
-                <label style="font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
-                  Cols <input type="number" id="wordsColsInput" min="2" max="8" value="5" class="btn btn-secondary" style="width:58px;padding:6px 8px;" />
-                </label>
                 <button type="button" class="btn btn-secondary" id="autoDetectCardsBtn">Auto-Detect Cards</button>
                 <button type="button" class="btn btn-secondary hidden" id="resetWordsToGridBtn">Reset to Grid</button>
                 <button type="button" class="btn btn-secondary" id="wordsRotateBtn">Rotate 90°</button>
-                <button type="button" class="btn btn-primary" id="captureSnippetsBtn">Capture Snippets</button>
+                <button type="button" class="btn btn-primary" id="captureSnippetsBtn">Capture Cards</button>
               </div>
             </div>
           </div>
@@ -108,12 +110,6 @@
             <div class="crop-controls">
               <p class="card-desc" id="keyDetectStatus" style="margin:0;">Drag the 4 yellow corners onto the key grid, then click <strong>Split into Squares</strong> to adjust each square individually.</p>
               <div class="btn-row" style="align-items:center;">
-                <label style="font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
-                  Rows <input type="number" id="keyRowsInput" min="2" max="8" value="5" class="btn btn-secondary" style="width:58px;padding:6px 8px;" />
-                </label>
-                <label style="font-size:0.85rem;color:var(--muted);display:flex;align-items:center;gap:4px;">
-                  Cols <input type="number" id="keyColsInput" min="2" max="8" value="5" class="btn btn-secondary" style="width:58px;padding:6px 8px;" />
-                </label>
                 <button type="button" class="btn btn-secondary" id="autoDetectKeyBtn">Auto-Detect Grid</button>
                 <button type="button" class="btn btn-secondary" id="splitKeyCellsBtn">Split into Squares</button>
                 <button type="button" class="btn btn-secondary hidden" id="resetKeyToGridBtn">Reset to Grid</button>
@@ -152,15 +148,7 @@
           </label>
           <button id="editToggleBtn" class="btn btn-secondary" type="button">Edit Mode: Off</button>
           <button id="viewToggleBtn" class="btn btn-secondary" type="button">Grouped List</button>
-          <button id="rotateBoardBtn" class="btn btn-secondary" type="button">Rotate Board 90°</button>
-          <button id="snippetsToggleBtn" class="btn btn-secondary active" type="button">Hide Photo Snippets</button>
-          <button id="readSnippetsOcrBtn" class="btn btn-primary" type="button">Read Snippets (OCR)</button>
         </div>
-      </div>
-
-      <div class="progress-wrap hidden" id="ocrProgressWrap">
-        <div class="progress-bar"><div class="progress-fill" id="ocrProgressFill"></div></div>
-        <span class="progress-label" id="ocrProgressLabel">Reading snippets…</span>
       </div>
 
       <p class="board-instructions" id="boardInstructions">
