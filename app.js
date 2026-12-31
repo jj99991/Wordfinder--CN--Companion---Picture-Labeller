@@ -32,6 +32,7 @@
     editMode: false,
     showGrouped: false,
     showSnippets: true,
+    overlayOpacity: 0.42,
     wordsImg: null,
     wordsRotation: 0,
     wordsCorners: [
@@ -117,6 +118,12 @@
   const demoBtn = document.getElementById("demoBtn");
   const resetBtn = document.getElementById("resetBtn");
 
+  const labeledImageView = document.getElementById("labeledImageView");
+  const labeledStage = document.getElementById("labeledStage");
+  const labeledCanvas = document.getElementById("labeledCanvas");
+  const labeledOverlaySvg = document.getElementById("labeledOverlaySvg");
+  const labeledEmpty = document.getElementById("labeledEmpty");
+  const overlayOpacityInput = document.getElementById("overlayOpacityInput");
   const matrixView = document.getElementById("matrixView");
   const listView = document.getElementById("listView");
   const editToggleBtn = document.getElementById("editToggleBtn");
@@ -382,6 +389,13 @@
 
     if (readSnippetsOcrBtn) {
       readSnippetsOcrBtn.addEventListener("click", () => runSnippetOcr());
+    }
+
+    if (overlayOpacityInput) {
+      overlayOpacityInput.addEventListener("input", (e) => {
+        state.overlayOpacity = Math.max(0.05, Math.min(0.95, Number(e.target.value) || 0.42));
+        renderLabeledImage();
+      });
     }
   }
 
@@ -2305,22 +2319,110 @@
   }
 
   function updateViewToggleLabel() {
-    const r = state.keyRows || 5;
-    const c = state.keyCols || 5;
-    viewToggleBtn.textContent = state.showGrouped ? `${r}×${c} Matrix` : "Grouped List";
+    viewToggleBtn.textContent = state.showGrouped ? "Labeled Image" : "Grouped List";
   }
 
   function renderAll() {
     updateCounts();
     if (state.showGrouped) {
+      if (labeledImageView) labeledImageView.classList.add("hidden");
       matrixView.classList.add("hidden");
       listView.classList.remove("hidden");
       renderGroupedList();
     } else {
-      matrixView.classList.remove("hidden");
       listView.classList.add("hidden");
-      renderMatrix();
+      matrixView.classList.add("hidden");
+      if (labeledImageView) labeledImageView.classList.remove("hidden");
+      renderLabeledImage();
     }
+  }
+
+  function renderLabeledImage() {
+    if (!labeledCanvas || !labeledOverlaySvg || !labeledStage || !labeledEmpty) return;
+
+    if (!state.wordsImg || !wordsCanvas.width || !wordsCanvas.height) {
+      labeledStage.classList.add("hidden");
+      labeledEmpty.classList.remove("hidden");
+      labeledOverlaySvg.innerHTML = "";
+      return;
+    }
+
+    labeledEmpty.classList.add("hidden");
+    labeledStage.classList.remove("hidden");
+
+    if (labeledCanvas.width !== wordsCanvas.width || labeledCanvas.height !== wordsCanvas.height) {
+      labeledCanvas.width = wordsCanvas.width;
+      labeledCanvas.height = wordsCanvas.height;
+    }
+    const ctx = labeledCanvas.getContext("2d");
+    ctx.clearRect(0, 0, labeledCanvas.width, labeledCanvas.height);
+    ctx.drawImage(wordsCanvas, 0, 0);
+
+    const alpha = state.overlayOpacity ?? 0.42;
+    const roleFill = {
+      red: `rgba(220, 38, 38, ${alpha})`,
+      blue: `rgba(37, 99, 235, ${alpha})`,
+      neutral: `rgba(214, 195, 165, ${alpha})`,
+      assassin: `rgba(17, 24, 39, ${Math.min(0.85, alpha + 0.12)})`
+    };
+    const roleStroke = {
+      red: "#ef4444",
+      blue: "#3b82f6",
+      neutral: "#f5e6cf",
+      assassin: "#f9fafb"
+    };
+    const roleShort = {
+      red: "R",
+      blue: "B",
+      neutral: "N",
+      assassin: "☠"
+    };
+
+    const fallbackQuads = state.wordsCardMode === "cards" && state.wordsCardQuads.length > 0
+      ? state.wordsCardQuads
+      : buildGridCardQuads();
+
+    const ns = "http://www.w3.org/2000/svg";
+    labeledOverlaySvg.innerHTML = "";
+
+    state.cells.forEach((cell, idx) => {
+      const corners = cell.cardQuad || fallbackQuads[idx]?.corners;
+      if (!corners || corners.length !== 4) return;
+
+      const pts = corners.map((p) => `${(p.x * 100).toFixed(2)},${(p.y * 100).toFixed(2)}`).join(" ");
+      const poly = document.createElementNS(ns, "polygon");
+      poly.setAttribute("points", pts);
+      poly.setAttribute("class", `labeled-poly ${cell.role}${cell.revealed && !state.editMode ? " revealed" : ""}`);
+      poly.setAttribute("fill", roleFill[cell.role] || roleFill.neutral);
+      poly.setAttribute("stroke", roleStroke[cell.role] || roleStroke.neutral);
+
+      const title = document.createElementNS(ns, "title");
+      title.textContent = `#${idx + 1} (${cell.role.toUpperCase()})${cell.word ? " — " + cell.word : ""}`;
+      poly.appendChild(title);
+
+      poly.addEventListener("click", () => {
+        if (state.editMode) {
+          const nextIdx = (ROLES.indexOf(cell.role) + 1) % ROLES.length;
+          state.cells[idx].role = ROLES[nextIdx];
+        } else {
+          state.cells[idx].revealed = !state.cells[idx].revealed;
+        }
+        saveToStorage();
+        renderAll();
+      });
+
+      labeledOverlaySvg.appendChild(poly);
+
+      // Center badge showing color letter or checkmark when revealed
+      const cx = (corners.reduce((s, p) => s + p.x, 0) / 4) * 100;
+      const cy = (corners.reduce((s, p) => s + p.y, 0) / 4) * 100;
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", cx.toFixed(2));
+      text.setAttribute("y", cy.toFixed(2));
+      text.setAttribute("class", "labeled-badge");
+      text.textContent = cell.revealed && !state.editMode ? "✓" : (roleShort[cell.role] || "");
+      labeledOverlaySvg.appendChild(text);
+    });
   }
 
   function updateCounts() {
