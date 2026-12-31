@@ -13,8 +13,8 @@
 ---
 
 ## See It in Action
+<img width="800" height="1315" alt="In Action GIF" src="https://github.com/user-attachments/assets/d4b4090f-0bfa-4911-b179-601f38b7ce60" />
 
-### Straight-On Photo Input
 
 
 ---
