@@ -112,7 +112,6 @@
   const detectColorsBtn = document.getElementById("detectColorsBtn");
 
   const generateBtn = document.getElementById("generateBtn");
-  const demoBtn = document.getElementById("demoBtn");
   const resetBtn = document.getElementById("resetBtn");
 
   const labeledImageView = document.getElementById("labeledImageView");
@@ -296,18 +295,6 @@
     generateBtn.addEventListener("click", () => {
       if (state.keyImg) detectKeyColors();
       if (state.wordsImg) captureWordSnippets();
-      saveToStorage();
-      renderAll();
-      document.getElementById("boardSection").scrollIntoView({ behavior: "smooth" });
-    });
-
-    demoBtn.addEventListener("click", () => {
-      state.cells = DEMO_WORDS.map((word, i) => ({
-        word,
-        role: DEMO_ROLES[i],
-        revealed: false,
-        snippet: null
-      }));
       saveToStorage();
       renderAll();
       document.getElementById("boardSection").scrollIntoView({ behavior: "smooth" });
