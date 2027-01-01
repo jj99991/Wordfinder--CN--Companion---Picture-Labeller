@@ -961,14 +961,11 @@ body {
 /* Grouped List View */
 .grouped-view {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(210px, 1fr));
   gap: 12px;
-}
-
-@media (max-width: 820px) {
-  .grouped-view {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
 }
 
 .group-col {
@@ -1146,7 +1143,6 @@ body {
   }
 
   .grouped-view {
-    grid-template-columns: 1fr;
     gap: 8px;
   }
 }
