@@ -105,7 +105,6 @@
   const keyCellsHandles = document.getElementById("keyCellsHandles");
   const keyCornerEls = [0, 1, 2, 3].map((i) => document.getElementById(`keyCorner${i}`));
   const autoDetectKeyBtn = document.getElementById("autoDetectKeyBtn");
-  const splitKeyCellsBtn = document.getElementById("splitKeyCellsBtn");
   const resetKeyToGridBtn = document.getElementById("resetKeyToGridBtn");
   const restoreKeyImageBtn = document.getElementById("restoreKeyImageBtn");
   const keyDetectStatus = document.getElementById("keyDetectStatus");
@@ -268,18 +267,6 @@
             ? 'Auto-detected key grid! Drag corners to fine-tune, or click <strong>Detect Colors</strong>.'
             : 'Could not auto-detect key frame — drag the 4 yellow corners onto the grid manually.';
         }
-      });
-    }
-
-    if (splitKeyCellsBtn) {
-      splitKeyCellsBtn.addEventListener("click", () => {
-        if (!state.keyImg) return;
-        state.keyCellQuads = buildKeyCellQuads();
-        state.selectedKeyCellIdx = 0;
-        setKeyCellMode("cells");
-        renderKeyCellQuads();
-        detectKeyColors();
-        renderAll();
       });
     }
 
