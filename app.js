@@ -261,6 +261,7 @@
         const found = autoDetectKeyQuad();
         renderKeyQuad();
         detectKeyColors();
+        if (found) cropKeyCanvasToBounds();
         renderAll();
         if (keyDetectStatus) {
           keyDetectStatus.innerHTML = found
